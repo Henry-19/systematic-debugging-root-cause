@@ -10,4 +10,4 @@ npx skills add Henry-19/systematic-debugging-root-cause -g
 
 ## Synthesis Provenance
 
-Synthesized from high-signal debugging & verification patterns across `mattpocock/skills` (338K★), `obra/superpowers` (331K★), `garrytan/gstack` (143K★), `addyosmani/agent-skills` (122K★), and `michaelshimeles/rstack` (1.6K★).
+Synthesized from high-signal debugging & verification patterns across `mattpocock/skills`, `obra/superpowers`, `garrytan/gstack`, `addyosmani/agent-skills`, and `michaelshimeles/rstack`.

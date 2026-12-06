@@ -1,10 +1,9 @@
 ---
 name: systematic-debugging-root-cause
 description: >-
-  Deterministic root-cause debugging engine for coding agents. Prohibits shotgun guessing
-  and symptom patching; enforces minimal reproduction, log/trace evidence gathering,
-  binary-search isolation, failing regression test authoring, surgical root-cause repair,
-  and before/after verification proof.
+  Deterministic root-cause debugging: minimal reproduction, evidence gathering,
+  binary-search isolation, and red-before-green regression tests. Use when a bug,
+  crash, flaky test, or regression needs root-cause diagnosis before any fix.
 ---
 
 # Systematic Debugging & Root-Cause Engine (SKILL.md)
@@ -86,10 +85,25 @@ Eliminates trial-and-error "shotgun debugging" where agents edit code blindly un
 - **No Symptom Suppression:** Forbidden to silence errors with bare `catch {}`, `@ts-ignore`, `# type: ignore`, or `sleep()` retries to hide race conditions.
 - **No Unrelated Refactors:** Do not rewrite untouched files while fixing a bug.
 - **Zero Debug Leftovers:** Strip all temporary `console.log`, `println!`, and scratch scripts before finishing.
-- **Sole Author Git Attribution:** Commits must have strictly one author (`git config user.name` & `user.email`), zero `Co-authored-by:` trailers, and standalone `git push`.
+- **Git Policy:** Follow `references/shared/git-policy.md` (sole author, zero `Co-authored-by:`, standalone `git push`).
 
----
+### Worked Example (Red -> Root Cause -> Green)
+- **Fail (Red):** `pytest tests/test_discount.py` fails with `AssertionError: 90 != 90.0` / negative price `-10` on `apply_discount(100, 110)`.
+- **Root Cause (`src/pricing.py:14`):** `price - discount` lacks `max(0, ...)` floor when coupon exceeds subtotal.
+- **Fix:** Clamp `return max(0, price - discount)` and re-run `pytest tests/test_discount.py` -> `1 passed`.
 
-## 5. Pre-Flight Verification Checklist
+## Common Rationalizations
 
-See `checklists/root-cause-audit.md` before closing any bug fix.
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "Just wrap it in `try/catch` and return null." | Symptom suppression hides data corruption and breaks callers silently. |
+| "I know what caused it; skip the failing test." | Without a red test first, you cannot prove the fix targets the real bug. |
+
+## Red Flags
+
+- Editing production code before reproducing the failure deterministically.
+- Three failed fix attempts without halting for the 3-Strike Circuit Breaker.
+
+## Verification
+
+See `checklists/root-cause-audit.md` and report: Root Cause (`file:line`), Minimal Fix, and Before/After test output.
